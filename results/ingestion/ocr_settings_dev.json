@@ -1,0 +1,98 @@
+{
+  "environment": {
+    "tesseract": "tesseract 5.5.4",
+    "machine": "Darwin arm64"
+  },
+  "results": {
+    "render at 300 dpi, no cleanup, mode 6": {
+      "documents": 34,
+      "pages": 36,
+      "ocr_pages": 36,
+      "lines": 403,
+      "description_word_recall": 0.6405,
+      "lines_fully_read": 0.1315,
+      "amounts_read": 0.2006,
+      "document_number_read": 0.5588,
+      "total_read": 0.1724,
+      "word_error_rate": 1.0404,
+      "ocr_confidence": 33.2,
+      "seconds_per_page": 1.574,
+      "seconds_per_page_p95": 2.448
+    },
+    "render at 300 dpi, deskew + median, mode 6": {
+      "documents": 34,
+      "pages": 36,
+      "ocr_pages": 36,
+      "lines": 403,
+      "description_word_recall": 0.658,
+      "lines_fully_read": 0.129,
+      "amounts_read": 0.2962,
+      "document_number_read": 0.6471,
+      "total_read": 0.1379,
+      "word_error_rate": 1.0014,
+      "ocr_confidence": 35.2,
+      "seconds_per_page": 2.094,
+      "seconds_per_page_p95": 2.937
+    },
+    "clean at scan dpi, then upscale, mode 6": {
+      "documents": 34,
+      "pages": 36,
+      "ocr_pages": 36,
+      "lines": 403,
+      "description_word_recall": 0.97,
+      "lines_fully_read": 0.8238,
+      "amounts_read": 0.8981,
+      "document_number_read": 0.9412,
+      "total_read": 0.931,
+      "word_error_rate": 0.1344,
+      "ocr_confidence": 84.6,
+      "seconds_per_page": 1.51,
+      "seconds_per_page_p95": 3.129
+    },
+    "clean at scan dpi, then upscale, mode 11": {
+      "documents": 34,
+      "pages": 36,
+      "ocr_pages": 36,
+      "lines": 403,
+      "description_word_recall": 0.9707,
+      "lines_fully_read": 0.8288,
+      "amounts_read": 0.8567,
+      "document_number_read": 0.7941,
+      "total_read": 0.8621,
+      "word_error_rate": 0.1498,
+      "ocr_confidence": 90.0,
+      "seconds_per_page": 1.908,
+      "seconds_per_page_p95": 4.345
+    },
+    "clean at scan dpi, then upscale, mode 4 (default)": {
+      "documents": 34,
+      "pages": 36,
+      "ocr_pages": 36,
+      "lines": 403,
+      "description_word_recall": 0.9732,
+      "lines_fully_read": 0.8437,
+      "amounts_read": 0.9013,
+      "document_number_read": 0.9412,
+      "total_read": 0.9655,
+      "word_error_rate": 0.1073,
+      "ocr_confidence": 86.8,
+      "seconds_per_page": 1.732,
+      "seconds_per_page_p95": 2.95
+    },
+    "clean at scan dpi, no deskew, mode 4": {
+      "documents": 34,
+      "pages": 36,
+      "ocr_pages": 36,
+      "lines": 403,
+      "description_word_recall": 0.9716,
+      "lines_fully_read": 0.8313,
+      "amounts_read": 0.8822,
+      "document_number_read": 0.9412,
+      "total_read": 0.9655,
+      "word_error_rate": 0.2092,
+      "ocr_confidence": 86.8,
+      "seconds_per_page": 1.631,
+      "seconds_per_page_p95": 2.579
+    }
+  }
+}
