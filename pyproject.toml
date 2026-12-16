@@ -7,7 +7,11 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Nora Ekramy" }]
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "pillow>=13.0.0",
+    "pypdfium2>=5.15.2",
+    "reportlab>=5.1.3",
+]
 keywords = ["document-ai", "ocr", "invoice", "extraction", "entity-matching", "llm", "human-in-the-loop"]
 classifiers = [
     "Development Status :: 1 - Planning",
@@ -50,3 +54,7 @@ packages = ["src/docmatch"]
 
 [tool.hatch.build.targets.sdist]
 exclude = ["CLAUDE.md", ".github", "dist"]
+
+[tool.ruff.lint.per-file-ignores]
+# The product table is easier to read with one product per line.
+"src/docmatch/synthetic/catalog.py" = ["E501"]
