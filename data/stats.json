@@ -1,0 +1,45 @@
+{
+  "catalog_items": 2000,
+  "catalog_by_category": {
+    "Cleaning": 323,
+    "Electrical": 479,
+    "IT accessories": 181,
+    "Office supplies": 533,
+    "Pantry": 142,
+    "Plumbing": 164,
+    "Safety": 178
+  },
+  "brands": 10,
+  "product_types": 50,
+  "documents": 300,
+  "documents_by_style": {
+    "clean": 100,
+    "noisy": 100,
+    "scan": 100
+  },
+  "documents_by_kind": {
+    "invoice": 210,
+    "purchase_request": 90
+  },
+  "documents_by_split": {
+    "dev": 102,
+    "test": 198
+  },
+  "documents_with_prices": 258,
+  "lines": 3192,
+  "lines_by_split": {
+    "dev": 1181,
+    "test": 2011
+  },
+  "lines_not_in_catalog": 251,
+  "share_not_in_catalog": 0.0786,
+  "share_with_catalog_code_by_style": {
+    "clean": 1.0,
+    "noisy": 0.3549,
+    "scan": 0.3594
+  },
+  "lines_with_exact_catalog_name": 1046,
+  "max_lines_per_document": 44,
+  "pages": 315,
+  "multi_page_documents": 15
+}
