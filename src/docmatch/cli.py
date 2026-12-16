@@ -31,7 +31,53 @@ def build_parser() -> argparse.ArgumentParser:
     synth.add_argument(
         "--no-pdfs", action="store_true", help="write the catalog and ground truth only"
     )
+
+    ing = sub.add_parser(
+        "ingest",
+        help="read the text of a PDF, with OCR for scanned pages",
+        description="Print each page's text with its layout kept. Pages without a text "
+        "layer are read with Tesseract.",
+    )
+    ing.add_argument("pdf", type=Path)
+    ing.add_argument(
+        "--ocr",
+        choices=["auto", "always", "never"],
+        default="auto",
+        help="auto: OCR only pages with no text layer (default)",
+    )
+    ing.add_argument("--json", action="store_true", help="print JSON with word boxes")
     return parser
+
+
+def _ingest(args: argparse.Namespace) -> int:
+    import json
+    from dataclasses import asdict
+
+    from docmatch.ingest import IngestError, ingest
+
+    if not args.pdf.is_file():
+        print(f"error: {args.pdf} not found")
+        return 2
+    try:
+        doc = ingest(args.pdf, ocr=args.ocr)
+    except IngestError as exc:
+        print(f"error: {exc}")
+        return 1
+    if args.json:
+        pages = []
+        for page in doc.pages:
+            data = asdict(page)
+            data["confidence"] = page.confidence
+            pages.append(data)
+        print(json.dumps({"source": doc.source, "pages": pages}, indent=2))
+        return 0
+    for page in doc.pages:
+        detail = f"{page.method}, {page.seconds:.2f} s"
+        if page.confidence is not None:
+            detail += f", OCR confidence {page.confidence:.0f}"
+        print(f"--- page {page.number} ({detail}) ---")
+        print(page.text)
+    return 0
 
 
 def _synth(args: argparse.Namespace) -> int:
@@ -64,6 +110,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "synth":
         return _synth(args)
+    if args.command == "ingest":
+        return _ingest(args)
     parser.print_help()
     return 0
 

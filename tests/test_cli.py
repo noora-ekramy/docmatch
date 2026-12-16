@@ -1,10 +1,13 @@
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 from docmatch import __version__
 from docmatch.cli import main
+
+DATA = Path(__file__).resolve().parents[1] / "data"
 
 
 def test_version_flag(capsys: pytest.CaptureFixture[str]) -> None:
@@ -50,3 +53,39 @@ def test_synth_without_pdfs(tmp_path) -> None:
 def test_synth_rejects_bad_sizes(tmp_path, args, capsys) -> None:
     assert main(["synth", "--out", str(tmp_path), *args]) == 2
     assert "error:" in capsys.readouterr().out
+
+
+def test_ingest_prints_each_page(tmp_path, capsys: pytest.CaptureFixture[str]) -> None:
+    from docmatch.models import read_documents
+    from docmatch.synthetic.render import build_pdf
+
+    doc = next(d for d in read_documents(DATA / "documents.jsonl") if d.style == "noisy")
+    pdf = tmp_path / "doc.pdf"
+    pdf.write_bytes(build_pdf(doc))
+    assert main(["ingest", str(pdf)]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("--- page 1 (text, ")
+    assert doc.number in out
+
+
+def test_ingest_json(tmp_path, capsys: pytest.CaptureFixture[str]) -> None:
+    import json
+
+    from docmatch.models import read_documents
+    from docmatch.synthetic.render import build_pdf
+
+    doc = read_documents(DATA / "documents.jsonl")[0]
+    pdf = tmp_path / "doc.pdf"
+    pdf.write_bytes(build_pdf(doc))
+    assert main(["ingest", str(pdf), "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["pages"][0]["method"] == "text"
+    assert data["pages"][0]["segments"][0]["text"]
+
+
+def test_ingest_reports_missing_and_broken_files(tmp_path, capsys) -> None:
+    assert main(["ingest", str(tmp_path / "nope.pdf")]) == 2
+    broken = tmp_path / "broken.pdf"
+    broken.write_bytes(b"not a pdf")
+    assert main(["ingest", str(broken)]) == 1
+    assert "not a readable PDF" in capsys.readouterr().out
