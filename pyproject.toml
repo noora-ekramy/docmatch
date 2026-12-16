@@ -8,6 +8,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Nora Ekramy" }]
 requires-python = ">=3.11"
 dependencies = [
+    "numpy>=2.4.6",
     "pillow>=13.0.0",
     "pypdfium2>=5.15.2",
     "reportlab>=5.1.3",
