@@ -89,3 +89,14 @@ def test_ingest_reports_missing_and_broken_files(tmp_path, capsys) -> None:
     broken.write_bytes(b"not a pdf")
     assert main(["ingest", str(broken)]) == 1
     assert "not a readable PDF" in capsys.readouterr().out
+
+
+def test_extract_missing_file(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    assert main(["extract", str(tmp_path / "nope.pdf")]) == 2
+    assert "not found" in capsys.readouterr().out
+
+
+def test_extract_without_a_model_server_explains(capsys: pytest.CaptureFixture[str]) -> None:
+    sample = Path(__file__).resolve().parents[1] / "docs" / "samples" / "clean-doc-0013.pdf"
+    assert main(["extract", str(sample), "--base-url", "http://127.0.0.1:9/v1"]) == 1
+    assert "llama-server" in capsys.readouterr().out
