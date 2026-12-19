@@ -223,10 +223,10 @@ class SkuIndex:
 
 # Descriptions ----------------------------------------------------------------------------
 
-_MEASURES = "mm2|mm|cm|ml|gsm|gb|oz|deg|ply|pole|way|m|l|w|a|v|g|in"
-_GLUED = re.compile(rf"(?<![a-z0-9.])(\d+(?:[./]\d+)?)\.?({_MEASURES})(?=\d|[^a-z0-9]|$)")
+MEASURES = "mm2|mm|cm|ml|gsm|gb|oz|deg|ply|pole|way|m|l|w|a|v|g|in"
+_GLUED = re.compile(rf"(?<![a-z0-9.])(\d+(?:[./]\d+)?)\.?({MEASURES})(?=\d|[^a-z0-9]|$)")
 _GLUED_AFTER = re.compile(r"(?<=\d )(mm|cm)(?=\d\d)")
-_LOST_FIVE = re.compile(rf"(?<!\S)s (?=(?:{_MEASURES})(?:\s|$))")
+_LOST_FIVE = re.compile(rf"(?<!\S)s (?=(?:{MEASURES})(?:\s|$))")
 _NOTE = re.compile(r"\s+(?:[-~/]\s+\S.*|\((?!\s*\d)[^)]*\))$")
 _TOKEN = re.compile(r"\d+(?:[./]\d+)+|[^\W_]+")
 
