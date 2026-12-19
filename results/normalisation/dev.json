@@ -51,7 +51,7 @@
       "unit_right_after": 0.9682539682539683,
       "pack_size_right": 1.0,
       "word_f1_before": 0.8305084745762712,
-      "word_f1_without_short_forms": 0.9242053789731052,
+      "word_f1_without_short_forms": 0.921760391198044,
       "word_f1_after": 0.9326805385556916
     },
     "all": {
@@ -68,7 +68,7 @@
       "unit_right_after": 0.9842931937172775,
       "pack_size_right": 1.0,
       "word_f1_before": 0.8975481611208407,
-      "word_f1_without_short_forms": 0.9598942265315117,
+      "word_f1_without_short_forms": 0.9590127809607757,
       "word_f1_after": 0.9651521835024262
     }
   }

@@ -17,7 +17,8 @@ In development. Not ready for use yet.
 | Normalisation: units, numbers, SKUs, abbreviations | Done; Arabic not measured yet |
 | Catalog matching, stage 1: SKU lookup, BM25 and fuzzy search | Done |
 | Catalog matching, stages 2 and 3: embeddings and re-ranking | Measured; not used, see below |
-| Confidence scores and a human review queue | Next |
+| Deciding what can be approved without a person | Done |
+| Review screen | Next |
 | Measured results: extraction F1, top-1 match accuracy, share auto-approved | Planned |
 
 Model steps will run on free, open models on your own machine, with no paid API key needed.
@@ -98,7 +99,24 @@ Measured on the 1,860 test lines whose product is in the catalog, starting from 
 
 The last row is a limit of the documents, not the search. When a line says `gel pen blue 0.5 mm` and the catalog has it from several brands, nothing in the description says which one was meant. Those lines have to go to a person.
 
-This stage always returns its best guess, also for products that aren't in the catalog. Deciding when to trust it is the job of the confidence step, which isn't built yet.
+This stage always returns its best guess, also for products that aren't in the catalog. The next step decides when to trust it.
+
+## Approving lines without a person
+
+A line is approved only when it and the catalog item explain each other: nothing on the line contradicts the item, nothing in the item's name is missing from the line, the pack size agrees, and the line's numbers are consistent. A printed SKU can fill in a missing word such as the brand, but can't override a contradiction. Everything else goes to review with the reason, for example *The line doesn't say which brand: Orvane, Teskel.*
+
+Measured on the 198 test documents, starting from the PDF ([full results](results/decisions/test.json)):
+
+| | Lines | Approved | Approved lines with the right item and quantity |
+| --- | ---: | ---: | ---: |
+| Clean PDFs | 637 | 92.5% | 100% |
+| Supplier-style PDFs | 673 | 64.8% | 100% |
+| Scans | 694 | 52.4% | 98.1% |
+| All | 2,004 | 69.3% | 99.5% (95% interval 99.0 to 99.8%) |
+
+None of the 1,389 approved lines had the wrong catalog item, and none of the 157 lines that aren't in the catalog was approved. The 7 mistakes are all misread quantities on scans. The rules were written on dev and fixed before the test documents were measured.
+
+This is synthetic data with a tidy catalog. Expect a lower share on real documents, and check the precision on a sample before approving anything automatically.
 
 ## Do embeddings and a language model help?
 

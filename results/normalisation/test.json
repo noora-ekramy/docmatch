@@ -34,7 +34,7 @@
       "unit_right_after": 0.9918433931484503,
       "pack_size_right": 0.9885807504078303,
       "word_f1_before": 0.8058213178816871,
-      "word_f1_without_short_forms": 0.9366120218579235,
+      "word_f1_without_short_forms": 0.9363387978142077,
       "word_f1_after": 0.9453253143794423
     },
     "scan": {
@@ -68,7 +68,7 @@
       "unit_right_after": 0.9886302111532215,
       "pack_size_right": 0.9756361667569031,
       "word_f1_before": 0.8566121185316232,
-      "word_f1_without_short_forms": 0.9471900089206066,
+      "word_f1_without_short_forms": 0.9471008028545941,
       "word_f1_after": 0.9523894516085851
     }
   }
