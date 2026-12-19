@@ -16,8 +16,8 @@ In development. Not ready for use yet.
 | Structured line-item extraction with a local open model | Done |
 | Normalisation: units, numbers, SKUs, abbreviations | Done; Arabic not measured yet |
 | Catalog matching, stage 1: SKU lookup, BM25 and fuzzy search | Done |
-| Catalog matching, stages 2 and 3: embeddings and re-ranking | Next |
-| Confidence scores and a human review queue | Planned |
+| Catalog matching, stages 2 and 3: embeddings and re-ranking | Measured; not used, see below |
+| Confidence scores and a human review queue | Next |
 | Measured results: extraction F1, top-1 match accuracy, share auto-approved | Planned |
 
 Model steps will run on free, open models on your own machine, with no paid API key needed.
@@ -99,6 +99,23 @@ Measured on the 1,860 test lines whose product is in the catalog, starting from 
 The last row is a limit of the documents, not the search. When a line says `gel pen blue 0.5 mm` and the catalog has it from several brands, nothing in the description says which one was meant. Those lines have to go to a person.
 
 This stage always returns its best guess, also for products that aren't in the catalog. Deciding when to trust it is the job of the confidence step, which isn't built yet.
+
+## Do embeddings and a language model help?
+
+Both were built and measured on dev. Neither earned its place, so they are in the code but not in the matching pipeline.
+
+**Embeddings** (Qwen3-Embedding-0.6B, 424 lines without a usable SKU). On the 262 lines that print a brand, the first candidate was right 98.9% of the time without embeddings and 98.9% with them. Embeddings alone got 85.5%. [Full results](results/embedding/dev.json).
+
+**A language model picking from the top 8** (Qwen3.5-9B, 206 lines without a usable SKU, 100 of them deliberately products or services that aren't in the catalog). The model was told it could answer "none of these" or "several fit":
+
+| | Lines accepted | Accepted lines that were right | Seconds per line |
+| --- | ---: | ---: | ---: |
+| Language model | 124 | 60.5% | 2.3 |
+| Two limits on the first stage's scores | 104 | 66.3% | under 0.01 |
+
+It approved 24 products that aren't in the catalog. Each time it picked the right kind of product, but from another brand, in another size or pack size, or for a line that didn't name a brand at all. It noticed only 17% of real ties between brands. The two score limits were picked on the same lines, which flatters them a little. [Full results](results/rerank/dev-qwen3.5-9b.json).
+
+Other models or messier data may change this; `scripts/eval_embed.py` and `scripts/eval_rerank.py` measure it again.
 
 ## Development
 
