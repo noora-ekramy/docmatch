@@ -480,8 +480,11 @@ class Vocabulary:
         # "brkr" for "breaker": first the consonants alone, then any letters in order.
         tests = (
             lambda w: _skeleton(w) == token,
-            lambda w: w[-1] == token[-1] and _is_subsequence(token, w),
-            lambda w: _is_subsequence(token, w),
+            lambda w: (
+                w[-1] == token[-1] and _is_subsequence(token, w) and len(token) >= 0.4 * len(w)
+            ),
+            # Too short a form fits by chance: "lan" is not "lavender".
+            lambda w: _is_subsequence(token, w) and len(token) >= 0.4 * len(w),
         )
         for test in tests:
             found = [w for w in words if test(w)]
