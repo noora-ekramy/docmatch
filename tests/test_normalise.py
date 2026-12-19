@@ -138,7 +138,7 @@ def test_descriptions(normaliser: Normaliser, text: str, words: str, pack: int) 
     assert normaliser.vocabulary.normalise(text) == (words, pack)
 
 
-@pytest.mark.parametrize("word", ["mixed", "bl", "delivery", "installation", "urgent"])
+@pytest.mark.parametrize("word", ["mixed", "lan", "bl", "delivery", "installation", "urgent"])
 def test_unclear_words_are_left_alone(normaliser: Normaliser, word: str) -> None:
     assert normaliser.vocabulary.resolve(word) == word
 

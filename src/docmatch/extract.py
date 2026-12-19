@@ -343,6 +343,12 @@ def _close(a: float, b: float, tolerance: float) -> bool:
     return abs(a - b) <= tolerance
 
 
+def amount_agrees(quantity: float, unit_price: float, amount: float) -> bool:
+    """Whether quantity x price = amount, allowing for rounding of the printed price."""
+    expected = quantity * unit_price
+    return _close(expected, amount, max(0.011, 0.001 * abs(expected)))
+
+
 def check_arithmetic(doc: Document) -> list[str]:
     """Problems with the extracted numbers, as short sentences. Empty means consistent."""
     problems = []
@@ -352,7 +358,7 @@ def check_arithmetic(doc: Document) -> list[str]:
             continue
         if line.unit_price is not None and line.amount is not None:
             expected = line.quantity * line.unit_price
-            if not _close(expected, line.amount, max(0.011, 0.001 * abs(expected))):
+            if not amount_agrees(line.quantity, line.unit_price, line.amount):
                 problems.append(
                     f"line {i}: {line.quantity:g} x {line.unit_price:.2f} = {expected:.2f}, "
                     f"but the amount is {line.amount:.2f}"
