@@ -38,7 +38,8 @@ def clean_text(text: str) -> str:
     and letters that are often typed interchangeably (``أ``/``ا``, ``ة``/``ه``, ``ى``/``ي``)
     are folded together.
     """
-    text = unicodedata.normalize("NFKC", text)
+    text = re.sub("(?<=[0-9])(?=[¼½¾])", " ", text)  # 1½ is 1 1/2, not 11/2
+    text = unicodedata.normalize("NFKC", text).replace("\u2044", "/")
     text = _INVISIBLE.sub("", text).translate(_ARABIC_FOLD)
     text = "".join(
         str(unicodedata.decimal(c)) if c.isdecimal() and not c.isascii() else c for c in text
@@ -86,6 +87,11 @@ def normalise_unit(text: str) -> str | None:
 _CENT = 0.011
 
 
+# Digits that OCR takes for one another. Other differences are more likely real, such as a
+# discount: 5 x 10.00 with an amount of 40.00.
+_CONFUSED = {frozenset(pair) for pair in ("06", "08", "09", "17", "38", "56", "58", "68", "89")}
+
+
 def _digits(value: float) -> str:
     return f"{value:.2f}".replace(".", "").lstrip("0")
 
@@ -101,6 +107,14 @@ def _one_slip(read: float, candidate: float) -> bool:
     short, long = sorted((a, b), key=len)
     return len(long) - len(short) == 1 and any(
         long[:i] + long[i + 1 :] == short for i in range(len(long))
+    )
+
+
+def _likely_slip(read: float, candidate: float) -> bool:
+    """Is the one digit that changed a pair OCR really confuses? A lost digit always is."""
+    a, b = _digits(read), _digits(candidate)
+    return len(a) != len(b) or all(
+        x == y or frozenset((x, y)) in _CONFUSED for x, y in zip(a, b, strict=True)
     )
 
 
@@ -142,17 +156,23 @@ def repair_numbers(line: LineItem) -> tuple[float, float | None, float | None, l
     if abs(q * p - a) <= _CENT:
         return unchanged
 
+    # Every one-digit explanation counts as an option, so that two of them mean "unclear",
+    # but the only one left is used just if OCR is likely to have made that mistake.
     options: list[tuple[float, float, float, list[str]]] = []
+    likely = False
     # 24.00 is often read as 24.09 or 24.06, so the same whole part also counts as a slip.
     if whole is not None and (int(q) == whole or _one_slip(q, whole)):
         options.append((whole, p, a, [f"quantity {q:g} -> {whole:g}"]))
+        likely = int(q) == whole or _likely_slip(q, whole)
     price = round(a / q, 2)
     if abs(price * q - a) <= _CENT and _one_slip(p, price):
         options.append((q, price, a, [f"unit price {p:.2f} -> {price:.2f}"]))
+        likely = _likely_slip(p, price)
     amount = round(q * p, 2)
     if _one_slip(a, amount):
         options.append((q, p, amount, [f"amount {a:.2f} -> {amount:.2f}"]))
-    return options[0] if len(options) == 1 else unchanged
+        likely = _likely_slip(a, amount)
+    return options[0] if len(options) == 1 and likely else unchanged
 
 
 # Codes -----------------------------------------------------------------------------------
@@ -353,6 +373,7 @@ _ARABIC_PACK = re.compile(
 
 def _prepare(text: str) -> str:
     text = clean_text(text).casefold().replace("£", "e")
+    text = re.sub(r"(?<![\d.,])(\d{1,3}),(\d{3})(?![\d.,])", r"\1\2", text)  # 1,000
     if not _ARABIC.search(text):
         return text
     pack = _ARABIC_PACK.search(text)
@@ -471,7 +492,9 @@ class Vocabulary:
     def normalise(self, text: str) -> tuple[str, int]:
         """Return (description in catalog words, pack size)."""
         text = _prepare(text)
-        text = _NOTE.sub("", text)
+        note = _NOTE.search(text)
+        if note and not self.words.intersection(_TOKEN.findall(note.group())):
+            text = text[: note.start()]  # "- as per quote", but not "- black"
         text, pack = split_pack(text)
         text = _GLUED.sub(r"\1 \2 ", _GLUED_AFTER.sub(r"\1 ", text))
         text = _LOST_FIVE.sub("5 ", text)
