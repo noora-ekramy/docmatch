@@ -1,0 +1,77 @@
+{
+  "model": "qwen3-embedding-0.6b",
+  "split": "dev",
+  "lines": 424,
+  "lines_with_a_brand": 262,
+  "catalog_seconds": 15.6,
+  "first_stage": {
+    "recall@1": 0.6910377358490566,
+    "recall@5": 0.9834905660377359,
+    "recall@20": 1.0,
+    "recall@1_brand_printed": 0.9885496183206107
+  },
+  "as_printed": {
+    "embedding_only": {
+      "recall@1": 0.5613207547169812,
+      "recall@5": 0.7641509433962265,
+      "recall@20": 0.9575471698113207,
+      "recall@1_brand_printed": 0.8206106870229007
+    },
+    "first_stage_plus_0.25": {
+      "recall@1": 0.6957547169811321,
+      "recall@5": 0.9787735849056604,
+      "recall@20": 1.0,
+      "recall@1_brand_printed": 0.9885496183206107
+    },
+    "first_stage_plus_0.5": {
+      "recall@1": 0.6981132075471698,
+      "recall@5": 0.9740566037735849,
+      "recall@20": 1.0,
+      "recall@1_brand_printed": 0.9885496183206107
+    },
+    "first_stage_plus_1.0": {
+      "recall@1": 0.7075471698113207,
+      "recall@5": 0.9764150943396226,
+      "recall@20": 1.0,
+      "recall@1_brand_printed": 0.9885496183206107
+    },
+    "first_stage_plus_2.0": {
+      "recall@1": 0.7028301886792453,
+      "recall@5": 0.9716981132075472,
+      "recall@20": 1.0,
+      "recall@1_brand_printed": 0.9847328244274809
+    }
+  },
+  "normalised": {
+    "embedding_only": {
+      "recall@1": 0.5872641509433962,
+      "recall@5": 0.7877358490566038,
+      "recall@20": 0.9551886792452831,
+      "recall@1_brand_printed": 0.8549618320610687
+    },
+    "first_stage_plus_0.25": {
+      "recall@1": 0.7051886792452831,
+      "recall@5": 0.9834905660377359,
+      "recall@20": 1.0,
+      "recall@1_brand_printed": 0.9885496183206107
+    },
+    "first_stage_plus_0.5": {
+      "recall@1": 0.6957547169811321,
+      "recall@5": 0.9858490566037735,
+      "recall@20": 1.0,
+      "recall@1_brand_printed": 0.9885496183206107
+    },
+    "first_stage_plus_1.0": {
+      "recall@1": 0.6910377358490566,
+      "recall@5": 0.9811320754716981,
+      "recall@20": 1.0,
+      "recall@1_brand_printed": 0.9885496183206107
+    },
+    "first_stage_plus_2.0": {
+      "recall@1": 0.6933962264150944,
+      "recall@5": 0.9764150943396226,
+      "recall@20": 1.0,
+      "recall@1_brand_printed": 0.9885496183206107
+    }
+  }
+}
