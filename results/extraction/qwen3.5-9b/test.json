@@ -1,0 +1,394 @@
+{
+  "model": "qwen3.5-9b",
+  "split": "test",
+  "documents": 198,
+  "limit_per_style": null,
+  "prompt_version": 2,
+  "environment": {
+    "server": "llama.cpp llama-server",
+    "machine": "Darwin arm64",
+    "parallel": "3"
+  },
+  "by_style": {
+    "clean": {
+      "documents": 66,
+      "failed": 0,
+      "line_field_f1": 0.9995892099137341,
+      "line_fields": {
+        "description": {
+          "tp": 636,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.9984301412872841,
+          "recall": 0.9984301412872841,
+          "f1": 0.9984301412872841
+        },
+        "code": {
+          "tp": 590,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9983079526226735,
+          "recall": 1.0,
+          "f1": 0.9991532599491956
+        },
+        "quantity": {
+          "tp": 637,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "unit": {
+          "tp": 637,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "unit_price": {
+          "tp": 575,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "amount": {
+          "tp": 575,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "all_line_fields": {
+        "tp": 3650,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.9994523548740416,
+        "recall": 0.9997261024376883,
+        "f1": 0.9995892099137341
+      },
+      "lines": {
+        "tp": 637,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "lines_exact": 0.9968602825745683,
+      "header": {
+        "kind": 1.0,
+        "number": 1.0,
+        "date": 1.0,
+        "currency": 1.0,
+        "seller": 0.9242424242424242,
+        "buyer": 0.9242424242424242,
+        "subtotal": 1.0,
+        "tax_rate": 1.0,
+        "tax": 1.0,
+        "total": 1.0
+      },
+      "documents_lines_right": 0.9696969696969697,
+      "documents_all_right": 0.8939393939393939,
+      "flagged": 0,
+      "flag_recall": 0.0,
+      "flag_precision": null,
+      "seconds_per_document": 79.06715151515151,
+      "model_seconds_p50": 69.624,
+      "model_seconds_p95": 174.85,
+      "input_tokens_per_document": 957.969696969697,
+      "output_tokens_per_document": 914.9545454545455,
+      "retried": 0
+    },
+    "noisy": {
+      "documents": 66,
+      "failed": 0,
+      "line_field_f1": 0.9897470950102529,
+      "line_fields": {
+        "description": {
+          "tp": 654,
+          "fp": 19,
+          "fn": 17,
+          "precision": 0.9717682020802377,
+          "recall": 0.9746646795827124,
+          "f1": 0.9732142857142857
+        },
+        "code": {
+          "tp": 466,
+          "fp": 9,
+          "fn": 2,
+          "precision": 0.9810526315789474,
+          "recall": 0.9957264957264957,
+          "f1": 0.9883351007423118
+        },
+        "quantity": {
+          "tp": 669,
+          "fp": 4,
+          "fn": 2,
+          "precision": 0.9940564635958395,
+          "recall": 0.9970193740685543,
+          "f1": 0.9955357142857143
+        },
+        "unit": {
+          "tp": 669,
+          "fp": 4,
+          "fn": 2,
+          "precision": 0.9940564635958395,
+          "recall": 0.9970193740685543,
+          "f1": 0.9955357142857143
+        },
+        "unit_price": {
+          "tp": 581,
+          "fp": 6,
+          "fn": 2,
+          "precision": 0.989778534923339,
+          "recall": 0.9965694682675815,
+          "f1": 0.9931623931623932
+        },
+        "amount": {
+          "tp": 581,
+          "fp": 6,
+          "fn": 2,
+          "precision": 0.989778534923339,
+          "recall": 0.9965694682675815,
+          "f1": 0.9931623931623932
+        }
+      },
+      "all_line_fields": {
+        "tp": 3620,
+        "fp": 48,
+        "fn": 27,
+        "precision": 0.9869138495092693,
+        "recall": 0.9925966547847546,
+        "f1": 0.9897470950102529
+      },
+      "lines": {
+        "tp": 669,
+        "fp": 4,
+        "fn": 2,
+        "precision": 0.9940564635958395,
+        "recall": 0.9970193740685543,
+        "f1": 0.9955357142857143
+      },
+      "lines_exact": 0.9612518628912071,
+      "header": {
+        "kind": 1.0,
+        "number": 1.0,
+        "date": 0.9848484848484849,
+        "currency": 1.0,
+        "seller": 0.8787878787878788,
+        "buyer": 0.8787878787878788,
+        "subtotal": 1.0,
+        "tax_rate": 1.0,
+        "tax": 1.0,
+        "total": 1.0
+      },
+      "documents_lines_right": 0.8181818181818182,
+      "documents_all_right": 0.7121212121212122,
+      "flagged": 2,
+      "flag_recall": 0.10526315789473684,
+      "flag_precision": 1.0,
+      "seconds_per_document": 82.14428787878788,
+      "model_seconds_p50": 74.9385,
+      "model_seconds_p95": 154.562,
+      "input_tokens_per_document": 960.7121212121212,
+      "output_tokens_per_document": 938.3787878787879,
+      "retried": 0
+    },
+    "scan": {
+      "documents": 66,
+      "failed": 0,
+      "line_field_f1": 0.86098893775823,
+      "line_fields": {
+        "description": {
+          "tp": 494,
+          "fp": 200,
+          "fn": 209,
+          "precision": 0.7118155619596542,
+          "recall": 0.7027027027027027,
+          "f1": 0.7072297780959198
+        },
+        "code": {
+          "tp": 445,
+          "fp": 94,
+          "fn": 85,
+          "precision": 0.8256029684601113,
+          "recall": 0.839622641509434,
+          "f1": 0.8325537885874649
+        },
+        "quantity": {
+          "tp": 638,
+          "fp": 56,
+          "fn": 65,
+          "precision": 0.9193083573487032,
+          "recall": 0.9075391180654339,
+          "f1": 0.9133858267716536
+        },
+        "unit": {
+          "tp": 652,
+          "fp": 42,
+          "fn": 51,
+          "precision": 0.9394812680115274,
+          "recall": 0.9274537695590327,
+          "f1": 0.933428775948461
+        },
+        "unit_price": {
+          "tp": 494,
+          "fp": 67,
+          "fn": 66,
+          "precision": 0.8805704099821747,
+          "recall": 0.8821428571428571,
+          "f1": 0.8813559322033898
+        },
+        "amount": {
+          "tp": 507,
+          "fp": 55,
+          "fn": 53,
+          "precision": 0.902135231316726,
+          "recall": 0.9053571428571429,
+          "f1": 0.9037433155080213
+        }
+      },
+      "all_line_fields": {
+        "tp": 3230,
+        "fp": 514,
+        "fn": 529,
+        "precision": 0.8627136752136753,
+        "recall": 0.8592710827347699,
+        "f1": 0.86098893775823
+      },
+      "lines": {
+        "tp": 691,
+        "fp": 3,
+        "fn": 12,
+        "precision": 0.9956772334293948,
+        "recall": 0.9829302987197724,
+        "f1": 0.9892627057981389
+      },
+      "lines_exact": 0.48364153627311524,
+      "header": {
+        "kind": 1.0,
+        "number": 0.9545454545454546,
+        "date": 0.9848484848484849,
+        "currency": 0.9696969696969697,
+        "seller": 0.8636363636363636,
+        "buyer": 0.8181818181818182,
+        "subtotal": 0.8636363636363636,
+        "tax_rate": 0.8939393939393939,
+        "tax": 0.9393939393939394,
+        "total": 0.9848484848484849
+      },
+      "documents_lines_right": 0.015151515151515152,
+      "documents_all_right": 0.015151515151515152,
+      "flagged": 44,
+      "flag_recall": 0.676923076923077,
+      "flag_precision": 1.0,
+      "seconds_per_document": 85.59057575757576,
+      "model_seconds_p50": 69.8195,
+      "model_seconds_p95": 234.149,
+      "input_tokens_per_document": 993.3636363636364,
+      "output_tokens_per_document": 962.2424242424242,
+      "retried": 0
+    },
+    "all": {
+      "documents": 198,
+      "failed": 0,
+      "line_field_f1": 0.9493241716016455,
+      "line_fields": {
+        "description": {
+          "tp": 1784,
+          "fp": 220,
+          "fn": 227,
+          "precision": 0.8902195608782435,
+          "recall": 0.887120835405271,
+          "f1": 0.888667496886675
+        },
+        "code": {
+          "tp": 1501,
+          "fp": 104,
+          "fn": 87,
+          "precision": 0.935202492211838,
+          "recall": 0.9452141057934509,
+          "f1": 0.940181647353586
+        },
+        "quantity": {
+          "tp": 1944,
+          "fp": 60,
+          "fn": 67,
+          "precision": 0.9700598802395209,
+          "recall": 0.9666832421680756,
+          "f1": 0.9683686176836862
+        },
+        "unit": {
+          "tp": 1958,
+          "fp": 46,
+          "fn": 53,
+          "precision": 0.9770459081836327,
+          "recall": 0.973644952759821,
+          "f1": 0.9753424657534246
+        },
+        "unit_price": {
+          "tp": 1650,
+          "fp": 73,
+          "fn": 68,
+          "precision": 0.9576320371445154,
+          "recall": 0.9604190919674039,
+          "f1": 0.9590235396687009
+        },
+        "amount": {
+          "tp": 1663,
+          "fp": 61,
+          "fn": 55,
+          "precision": 0.9646171693735499,
+          "recall": 0.9679860302677532,
+          "f1": 0.9662986635676932
+        }
+      },
+      "all_line_fields": {
+        "tp": 10500,
+        "fp": 564,
+        "fn": 557,
+        "precision": 0.9490238611713666,
+        "recall": 0.949624672153387,
+        "f1": 0.9493241716016455
+      },
+      "lines": {
+        "tp": 1997,
+        "fp": 7,
+        "fn": 14,
+        "precision": 0.9965069860279441,
+        "recall": 0.9930382894082546,
+        "f1": 0.9947696139476961
+      },
+      "lines_exact": 0.8055693684733963,
+      "header": {
+        "kind": 1.0,
+        "number": 0.9848484848484849,
+        "date": 0.98989898989899,
+        "currency": 0.98989898989899,
+        "seller": 0.8888888888888888,
+        "buyer": 0.8737373737373737,
+        "subtotal": 0.9545454545454546,
+        "tax_rate": 0.9646464646464646,
+        "tax": 0.9797979797979798,
+        "total": 0.9949494949494949
+      },
+      "documents_lines_right": 0.601010101010101,
+      "documents_all_right": 0.5404040404040404,
+      "flagged": 46,
+      "flag_recall": 0.5054945054945055,
+      "flag_precision": 1.0,
+      "seconds_per_document": 82.26733838383839,
+      "model_seconds_p50": 71.471,
+      "model_seconds_p95": 174.85,
+      "input_tokens_per_document": 970.6818181818181,
+      "output_tokens_per_document": 938.5252525252525,
+      "retried": 0
+    }
+  }
+}
