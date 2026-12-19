@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>docmatch review</title>
+<style>
+:root { color-scheme: light dark;
+  --bg: #f6f7f8; --panel: #fff; --ink: #1b1f24; --soft: #5b6570; --rule: #d9dee3;
+  --accent: #0b6b5d; --accent-ink: #fff; --differs: #9a3b00; --differs-bg: #fdeee3; }
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #14171a; --panel: #1d2125; --ink: #e8ebee; --soft: #a0abb6; --rule: #343b42;
+  --accent: #5cc7b4; --accent-ink: #08221d; --differs: #ffb88a; --differs-bg: #3b2718; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 24px 16px 64px; }
+header { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline;
+  justify-content: space-between; margin-bottom: 16px; }
+h1 { font-size: 16px; margin: 0; }
+.soft { color: var(--soft); font-size: 14px; }
+progress { width: 100%; height: 6px; accent-color: var(--accent); margin-bottom: 20px; }
+section { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 20px; margin-bottom: 16px; }
+.printed { font: 600 20px/1.4 ui-monospace, Menlo, Consolas, monospace; margin: 4px 0 12px;
+  overflow-wrap: anywhere; }
+dl { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; }
+dt { color: var(--soft); font-size: 13px; } dd { margin: 0; font-variant-numeric: tabular-nums; }
+ul.reasons { margin: 16px 0 0; padding: 0; list-style: none; }
+ul.reasons li { margin-top: 4px; }
+input { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--rule);
+  border-radius: 6px; padding: 4px 8px; }
+#quantity { width: 96px; } #search { width: 100%; padding: 8px 12px; margin-top: 12px; }
+button { font: inherit; color: inherit; background: none; border: 1px solid var(--rule);
+  border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.item { display: grid; grid-template-columns: 24px 1fr auto; gap: 0 12px; width: 100%;
+  text-align: left; margin-top: 8px; padding: 10px 12px; }
+.item .key { color: var(--soft); } .item .price { font-variant-numeric: tabular-nums; }
+.item .note { grid-column: 2 / -1; font-size: 14px; color: var(--soft); }
+mark { background: var(--differs-bg); color: var(--differs); border-radius: 4px; padding: 0 5px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+kbd { font: inherit; color: var(--soft); margin-left: 6px; }
+#message { min-height: 24px; color: var(--differs); }
+@media (max-width: 480px) { section { padding: 14px; } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>docmatch review</h1><span class="soft" id="counts"></span></header>
+  <progress id="progress" max="1" value="0" aria-label="Lines reviewed"></progress>
+  <div id="message" role="status"></div>
+  <div id="work"></div>
+</main>
+<script>
+"use strict";
+let lines = [], counts = {}, last = null, busy = false;
+const $ = (id) => document.getElementById(id);
+
+// Text from documents is only ever added as text, never as HTML.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter((c) => c !== null && c !== undefined));
+  return node;
+}
+const money = (v) => v === null || v === undefined ? "not printed" : v.toFixed(2);
+
+async function call(path, body) {
+  const options = body && { method: "POST", headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(body) };
+  let reply;
+  try { reply = await fetch(path, options || {}); }
+  catch { throw new Error("The review server isn't running. Start it again, then reload."); }
+  const data = await reply.json();
+  if (!reply.ok) throw new Error(data.error);
+  return data;
+}
+
+// Candidates worth showing: none when nothing looks alike, otherwise those that differ from
+// the line by at most one more detail than the closest one.
+function choices(line) {
+  if (line.basis === "nothing_similar") return [];
+  const gap = (c) => c.not_in_item.length + c.not_on_line.length + (c.pack_agrees ? 0 : 1);
+  const closest = Math.min(...line.candidates.map(gap));
+  return line.candidates.filter((c) => c.by_code || gap(c) <= closest + 1);
+}
+
+async function load() {
+  const data = await call("/api/queue");
+  lines = data.lines; counts = data.counts; show();
+}
+
+function itemButton(item, key) {
+  const button = el("button", { className: "item", type: "button" },
+    el("span", { className: "key" }, key || ""),
+    el("span", {}, item.name),
+    el("span", { className: "price" }, money(item.price)),
+  );
+  const note = el("span", { className: "note" }, `${item.sku}, per ${item.unit}`);
+  if (item.by_code) note.append(", the code printed on the line");
+  const differs = [...(item.not_in_item || []).map((w) => `line says ${w}`),
+                   ...(item.not_on_line || []).map((w) => `line doesn't say ${w}`)];
+  if (item.pack_agrees === false) differs.push("pack size differs");
+  for (const text of differs.slice(0, 5)) note.append(" ", el("mark", {}, text));
+  if (differs.length > 5) note.append(` and ${differs.length - 5} more`);
+  button.append(note);
+  button.addEventListener("click", () => decide(item.sku));
+  return button;
+}
+
+function show() {
+  const reviewed = counts.by_person, all = counts.pending + reviewed;
+  $("counts").textContent =
+    `${counts.pending} to review, ${reviewed} reviewed, ${counts.by_rules} approved automatically`;
+  $("progress").max = all || 1; $("progress").value = all ? reviewed : 1;
+  const undo = last && el("button", { type: "button", onclick: undoLast }, "Undo last",
+                          el("kbd", {}, "U"));
+  const line = lines[0];
+  if (!line) {
+    $("work").replaceChildren(el("section", {},
+      el("p", {}, counts.lines ? "Every line has been reviewed." : "The queue is empty."),
+      el("p", { className: "soft" }, counts.lines
+        ? "Export the results with: docmatch export"
+        : "Add documents with: docmatch match file.pdf"),
+      el("div", { className: "actions" }, undo)));
+    return;
+  }
+  const options = choices(line);
+  const quantity = el("input", { id: "quantity", type: "number", min: "0", step: "any",
+                                 value: line.quantity });
+  const field = (name, value) => el("div", {}, el("dt", {}, name), el("dd", {}, value));
+  const reasons = [...line.reasons, ...line.repairs.map((r) => `Repaired: ${r}.`)];
+  const search = el("input", { id: "search", type: "search",
+    placeholder: "Search the catalog by name or SKU", ariaLabel: "Search the catalog" });
+  const found = el("div", {});
+  let timer, latest = 0;
+  search.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const mine = ++latest;
+      try {
+        const data = await call("/api/search?q=" + encodeURIComponent(search.value));
+        if (mine === latest) found.replaceChildren(...data.items.map((i) => itemButton(i)));
+      } catch (error) { $("message").textContent = error.message; }
+    }, 200);
+  });
+  $("work").replaceChildren(
+    el("section", {},
+      el("div", { className: "soft" }, `${line.doc_id}, line ${line.line_no}`),
+      el("div", { className: "printed", dir: "auto" }, line.description),
+      el("dl", {}, field("Quantity", quantity), field("Unit", line.unit || "none"),
+        field("Unit price", money(line.unit_price)), field("Amount", money(line.amount)),
+        field("Code", line.code || "none")),
+      el("ul", { className: "reasons" }, ...reasons.map((r) => el("li", {}, r)))),
+    el("section", {},
+      el("strong", {}, options.length ? "Which item is it?" : "Is it in the catalog?"),
+      ...options.map((c, i) => itemButton(c, String(i + 1))),
+      search, found,
+      el("div", { className: "actions" },
+        el("button", { type: "button", onclick: () => decide(null) }, "Not in the catalog",
+          el("kbd", {}, "N")),
+        el("button", { type: "button", onclick: skip }, "Skip for now", el("kbd", {}, "S")),
+        undo)));
+}
+
+async function act(work) {
+  if (busy) return;
+  busy = true; $("message").textContent = "";
+  try { await work(); } catch (error) { $("message").textContent = error.message; }
+  busy = false;
+}
+const decide = (sku) => act(async () => {
+  const line = lines[0], quantity = Number($("quantity").value);
+  if (!(quantity > 0)) { $("quantity").focus(); throw new Error("Enter the quantity first."); }
+  counts = (await call("/api/decide", { id: line.id, sku, quantity })).counts;
+  last = line.id; lines.shift();
+  if (!lines.length && counts.pending) await load(); else show();
+  scrollTo(0, 0);
+});
+const undoLast = () => act(async () => {
+  if (last === null) return;
+  const data = await call("/api/undo", { id: last });
+  counts = data.counts; lines.unshift(data.line); last = null; show();
+});
+function skip() { if (lines.length > 1) { lines.push(lines.shift()); show(); scrollTo(0, 0); } }
+
+document.addEventListener("keydown", (event) => {
+  if (event.target.tagName === "INPUT" || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.repeat) return;
+  const key = event.key.toLowerCase(), line = lines[0];
+  if (key === "u") undoLast();
+  else if (!line) return;
+  else if (key === "n") decide(null);
+  else if (key === "s") skip();
+  else if (/^[1-9]$/.test(key) && choices(line)[key - 1]) decide(choices(line)[key - 1].sku);
+});
+load().catch((error) => { $("message").textContent = error.message; });
+</script>
+</body>
+</html>

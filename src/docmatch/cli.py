@@ -9,6 +9,8 @@ from pathlib import Path
 
 from docmatch import __version__
 
+QUEUE = Path("review.db")
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -65,6 +67,29 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="catalog CSV; adds each line in standard form: units, numbers, SKU, description",
     )
+
+    mat = sub.add_parser(
+        "match",
+        help="read PDFs, match their lines to the catalog and fill the review queue",
+        description="Extract each PDF, approve the lines that are safe to approve and put "
+        "the rest in the review queue. Needs a model server, like extract.",
+    )
+    mat.add_argument("pdfs", type=Path, nargs="+", metavar="pdf")
+    mat.add_argument("--catalog", type=Path, required=True, help="catalog CSV")
+    mat.add_argument("--queue", type=Path, default=QUEUE, help="queue file (default: %(default)s)")
+    mat.add_argument("--model", default="local", help="model name the server knows")
+    mat.add_argument(
+        "--base-url", default="http://127.0.0.1:8080/v1", help="OpenAI-compatible API root"
+    )
+
+    rev = sub.add_parser("review", help="open the review page on this computer")
+    rev.add_argument("--catalog", type=Path, required=True, help="catalog CSV")
+    rev.add_argument("--queue", type=Path, default=QUEUE, help="queue file (default: %(default)s)")
+    rev.add_argument("--port", type=int, default=8765)
+
+    exp = sub.add_parser("export", help="write every line and its decision as CSV")
+    exp.add_argument("--queue", type=Path, default=QUEUE, help="queue file (default: %(default)s)")
+    exp.add_argument("--out", type=Path, default=Path("lines.csv"))
     return parser
 
 
@@ -111,6 +136,78 @@ def _extract(args: argparse.Namespace) -> int:
             normalised.append(values)
         output["normalised_lines"] = normalised
     print(json.dumps(output, indent=2, ensure_ascii=False))
+    return 0
+
+
+def _match(args: argparse.Namespace) -> int:
+    from docmatch.decide import Matcher
+    from docmatch.extract import ExtractionError, OpenAICompatible, extract
+    from docmatch.ingest import IngestError, ingest
+    from docmatch.models import read_catalog
+    from docmatch.queue import QueueError, ReviewQueue
+
+    for path in (args.catalog, *args.pdfs):
+        if not path.is_file():
+            print(f"error: {path} not found")
+            return 2
+    matcher = Matcher(read_catalog(args.catalog))
+    queue = ReviewQueue(args.queue)
+    model = OpenAICompatible(args.model, args.base_url)
+    failed = 0
+    for pdf in args.pdfs:
+        try:
+            result = extract(ingest(pdf).text, model, doc_id=pdf.stem)
+            if result.document is None:
+                raise ExtractionError(f"no usable answer from the model: {result.error}")
+            decisions = matcher.document(result.document)
+            queue.add(pdf.stem, decisions, matcher)
+        except (IngestError, ExtractionError, QueueError) as exc:
+            print(f"{pdf}: error: {exc}")
+            failed += 1
+            continue
+        approved = sum(d.approved for d in decisions)
+        print(f"{pdf}: {approved} of {len(decisions)} lines approved")
+    print(f"{queue.counts()['pending']} lines to review in {args.queue}")
+    return 1 if failed else 0
+
+
+def _review(args: argparse.Namespace) -> int:
+    from docmatch.decide import Matcher
+    from docmatch.models import read_catalog
+    from docmatch.queue import ReviewQueue
+    from docmatch.review import make_server
+
+    for path in (args.catalog, args.queue):
+        if not path.is_file():
+            print(f"error: {path} not found")
+            return 2
+    try:
+        server = make_server(
+            ReviewQueue(args.queue), Matcher(read_catalog(args.catalog)), args.port
+        )
+    except OSError as exc:
+        print(f"error: cannot use port {args.port} ({exc.strerror}); try --port")
+        return 1
+    print(f"Review page: http://127.0.0.1:{server.server_port}  (Ctrl+C to stop)", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print()
+    finally:
+        server.server_close()
+    return 0
+
+
+def _export(args: argparse.Namespace) -> int:
+    from docmatch.queue import ReviewQueue
+
+    if not args.queue.is_file():
+        print(f"error: {args.queue} not found")
+        return 2
+    queue = ReviewQueue(args.queue)
+    with args.out.open("w", newline="", encoding="utf-8") as f:
+        count = queue.export(f)
+    print(f"wrote {count} lines to {args.out}, {queue.counts()['pending']} still to review")
     return 0
 
 
@@ -179,6 +276,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _ingest(args)
     if args.command == "extract":
         return _extract(args)
+    if args.command == "match":
+        return _match(args)
+    if args.command == "review":
+        return _review(args)
+    if args.command == "export":
+        return _export(args)
     parser.print_help()
     return 0
 
