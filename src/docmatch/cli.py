@@ -46,7 +46,56 @@ def build_parser() -> argparse.ArgumentParser:
         help="auto: OCR only pages with no text layer (default)",
     )
     ing.add_argument("--json", action="store_true", help="print JSON with word boxes")
+
+    ext = sub.add_parser(
+        "extract",
+        help="read a PDF and extract its header and line items with a language model",
+        description="Read a PDF (with OCR for scans), send its text to an OpenAI-compatible "
+        "model server and print the header fields and line items as JSON. By default it "
+        "uses a local llama-server on port 8080, so no API key is needed. If the server "
+        "needs a key, put it in the DOCMATCH_API_KEY environment variable.",
+    )
+    ext.add_argument("pdf", type=Path)
+    ext.add_argument("--model", default="local", help="model name the server knows")
+    ext.add_argument(
+        "--base-url", default="http://127.0.0.1:8080/v1", help="OpenAI-compatible API root"
+    )
     return parser
+
+
+def _extract(args: argparse.Namespace) -> int:
+    import json
+
+    from docmatch.extract import ExtractionError, OpenAICompatible, extract
+    from docmatch.ingest import IngestError, ingest
+
+    if not args.pdf.is_file():
+        print(f"error: {args.pdf} not found")
+        return 2
+    try:
+        text = ingest(args.pdf).text
+        result = extract(text, OpenAICompatible(args.model, args.base_url), doc_id=args.pdf.stem)
+    except (IngestError, ExtractionError) as exc:
+        print(f"error: {exc}")
+        return 1
+    if result.document is None:
+        print(f"error: no usable answer after {result.attempts} attempts: {result.error}")
+        return 1
+    data = result.document.to_dict()
+    for key in ("style", "split"):
+        data.pop(key)
+    for line in data["lines"]:
+        line.pop("catalog_sku")
+    output = {
+        "document": data,
+        "problems": result.problems,
+        "model": result.model,
+        "seconds": round(result.seconds, 2),
+        "input_tokens": result.input_tokens,
+        "output_tokens": result.output_tokens,
+    }
+    print(json.dumps(output, indent=2, ensure_ascii=False))
+    return 0
 
 
 def _ingest(args: argparse.Namespace) -> int:
@@ -112,6 +161,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _synth(args)
     if args.command == "ingest":
         return _ingest(args)
+    if args.command == "extract":
+        return _extract(args)
     parser.print_help()
     return 0
 
