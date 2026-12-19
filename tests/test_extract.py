@@ -111,6 +111,12 @@ def test_parse_reply_rejects_bad_shapes(content: str, message: str) -> None:
         parse_reply(content)
 
 
+@pytest.mark.parametrize("value", [float("nan"), float("inf")])
+def test_numbers_must_be_finite(value: float) -> None:
+    with pytest.raises(InvalidReply, match="subtotal must be a finite number"):
+        parse_reply(json.dumps(_reply(subtotal=value)))
+
+
 def test_empty_description_is_rejected() -> None:
     reply = _reply()
     reply["lines"][0]["description"] = "  "

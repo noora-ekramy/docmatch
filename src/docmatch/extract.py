@@ -23,6 +23,7 @@ port 8080, so no API key or paid service is needed::
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import time
@@ -246,6 +247,8 @@ def _number(value: Any, where: str, *, nullable: bool) -> float | None:
         return None
     if isinstance(value, bool) or not isinstance(value, int | float):
         raise InvalidReply(f"{where} must be a number, got {value!r}")
+    if not math.isfinite(value):  # json.loads accepts NaN and Infinity
+        raise InvalidReply(f"{where} must be a finite number, got {value!r}")
     return float(value)
 
 

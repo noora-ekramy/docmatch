@@ -82,6 +82,7 @@ def test_numbers_are_repaired(
     [
         (1, 10.97, 4.85),  # two values are wrong; nothing explains it
         (3588, 5.0, 17.9),
+        (5, 10.0, 40.0),  # a discount, not a misread 50.00
         (3, 2.0, 8.0),  # 4 x 2.00, or 3 x 2.00 = 6.00: either could be the slip
         (6.6, None, None),  # nothing to check against
         (0, None, 10.0),
@@ -126,6 +127,10 @@ def test_a_number_shared_by_two_skus_identifies_neither() -> None:
         ("LED Bulb 9 W E14 x10 - as per quote", "led bulb 9 w e14", 10),
         ("Sticky Notes 76 x 76", "sticky notes 76 x 76", 1),
         ("Staples 24/6 (1000 pcs)", "staples 24/6", 1000),
+        ("Cable - 5 m - black", "cable 5 m black", 1),
+        ("Gel Pen Blue (new model)", "gel pen blue", 1),
+        ("Staples 24/6 (1,000 pcs)", "staples 24/6", 1000),
+        ("Ball Valve ½ in", "ball valve 1/2 in", 1),
         ("White Board Marker H/D", "whiteboard marker heavy duty", 1),
     ],
 )
