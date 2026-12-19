@@ -13,8 +13,8 @@ In development. Not ready for use yet.
 | Project setup: package, `docmatch` command, lint, tests, CI | Done |
 | Synthetic catalog and documents with ground truth | Done |
 | Text extraction with OCR for scans | Done |
-| Structured line-item extraction with a local open model | Next |
-| Normalisation: units, SKUs, abbreviations, Arabic and English | Planned |
+| Structured line-item extraction with a local open model | Done |
+| Normalisation: units, SKUs, abbreviations, Arabic and English | Next |
 | Catalog matching: fuzzy and BM25, then embeddings, then re-ranking | Planned |
 | Confidence scores and a human review queue | Planned |
 | Measured results: extraction F1, top-1 match accuracy, share auto-approved | Planned |
@@ -48,6 +48,23 @@ Measured on the 198 test documents ([full results](results/ingestion/README.md))
 The OCR settings were chosen on the separate dev documents. Clean-up made the difference: cleaning each page at the scan's own resolution, with specks removed before the page is straightened, raised the share of lines read correctly from 13% with no clean-up to 84%. OCR still confuses some characters, such as `5` read as `$`. The extraction and normalisation steps have to cope with that, and the confidence scores will send the worst pages to review.
 
 Scans need Tesseract installed: `brew install tesseract` on macOS, `sudo apt install tesseract-ocr` on Debian or Ubuntu.
+
+## Extracting the fields
+
+`docmatch extract file.pdf` sends the text to a language model with a JSON Schema and prints the header fields and line items as validated JSON. It works with any OpenAI-compatible server. The numbers below use Qwen3.5-9B (4-bit) under [llama.cpp](https://github.com/ggml-org/llama.cpp) on a laptop, so nothing leaves the machine and there is no API cost.
+
+Measured on the 198 test documents ([full results](results/extraction/qwen3.5-9b/test.md)):
+
+| | Clean PDFs | Supplier-style PDFs | Scans |
+| --- | ---: | ---: | ---: |
+| Lines found (F1) | 100% | 99.6% | 98.9% |
+| Line fields right (F1) | 100% | 99.0% | 86.1% |
+| Lines with every field right | 99.7% | 96.1% | 48.4% |
+| Header fields right | 98.5% | 97.4% | 92.7% |
+
+Scans are the weak spot: the lines are found, but the model copies OCR misreads, and here any wrong character in a description counts as a mistake. The other known problem is seller and buyer names, which sometimes come with part of the address attached.
+
+docmatch also checks the numbers against each other, for example quantity x price = amount. On the test documents it flagged 46 of 198, and all 46 really had a mistake. It caught half of the documents with a mistake, so a document with no flag is not proven right.
 
 ## Development
 
