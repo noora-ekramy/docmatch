@@ -179,7 +179,9 @@ def write_markdown(model: str, split: str, summary: dict[str, Any], env: dict[st
         f"Input {overall['input_tokens_per_document']:.0f} and output "
         f"{overall['output_tokens_per_document']:.0f} tokens per document on average; "
         f"model time p50 {overall['model_seconds_p50']:.1f} s, "
-        f"p95 {overall['model_seconds_p95']:.1f} s. Cost: $0, running locally.",
+        f"p95 {overall['model_seconds_p95']:.1f} s, with {env['parallel']} documents at a time "
+        "on a laptop that was also in use, so one document on an idle machine is faster. "
+        "Cost: $0, running locally.",
         "",
     ]
     (OUT / slug(model) / f"{split}.md").write_text("\n".join(rows))
@@ -265,7 +267,11 @@ def main() -> None:
             )
 
     summary = summary_for(done, documents)
-    env = {"server": args.server, "machine": f"{platform.system()} {platform.machine()}"}
+    env = {
+        "server": args.server,
+        "machine": f"{platform.system()} {platform.machine()}",
+        "parallel": str(args.workers),
+    }
     result = {
         "model": args.model,
         "split": args.split,

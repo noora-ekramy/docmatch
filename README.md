@@ -13,9 +13,10 @@ In development. Not ready for use yet.
 | Project setup: package, `docmatch` command, lint, tests, CI | Done |
 | Synthetic catalog and documents with ground truth | Done |
 | Text extraction with OCR for scans | Done |
-| Structured line-item extraction with a local open model | Next |
-| Normalisation: units, SKUs, abbreviations, Arabic and English | Planned |
-| Catalog matching: fuzzy and BM25, then embeddings, then re-ranking | Planned |
+| Structured line-item extraction with a local open model | Done |
+| Normalisation: units, numbers, SKUs, abbreviations | Done; Arabic not measured yet |
+| Catalog matching, stage 1: SKU lookup, BM25 and fuzzy search | Done |
+| Catalog matching, stages 2 and 3: embeddings and re-ranking | Next |
 | Confidence scores and a human review queue | Planned |
 | Measured results: extraction F1, top-1 match accuracy, share auto-approved | Planned |
 
@@ -48,6 +49,56 @@ Measured on the 198 test documents ([full results](results/ingestion/README.md))
 The OCR settings were chosen on the separate dev documents. Clean-up made the difference: cleaning each page at the scan's own resolution, with specks removed before the page is straightened, raised the share of lines read correctly from 13% with no clean-up to 84%. OCR still confuses some characters, such as `5` read as `$`. The extraction and normalisation steps have to cope with that, and the confidence scores will send the worst pages to review.
 
 Scans need Tesseract installed: `brew install tesseract` on macOS, `sudo apt install tesseract-ocr` on Debian or Ubuntu.
+
+## Extracting the fields
+
+`docmatch extract file.pdf` sends the text to a language model with a JSON Schema and prints the header fields and line items as validated JSON. It works with any OpenAI-compatible server. The numbers below use Qwen3.5-9B (4-bit) under [llama.cpp](https://github.com/ggml-org/llama.cpp) on a laptop, so nothing leaves the machine and there is no API cost.
+
+Measured on the 198 test documents ([full results](results/extraction/qwen3.5-9b/test.md)):
+
+| | Clean PDFs | Supplier-style PDFs | Scans |
+| --- | ---: | ---: | ---: |
+| Lines found (F1) | 100% | 99.6% | 98.9% |
+| Line fields right (F1) | 100% | 99.0% | 86.1% |
+| Lines with every field right | 99.7% | 96.1% | 48.4% |
+| Header fields right | 98.5% | 97.4% | 92.7% |
+
+Scans are the weak spot: the lines are found, but the model copies OCR misreads, and here any wrong character in a description counts as a mistake. The other known problem is seller and buyer names, which sometimes come with part of the address attached.
+
+docmatch also checks the numbers against each other, for example quantity x price = amount. On the test documents it flagged 46 of 198, and all 46 really had a mistake. It caught half of the documents with a mistake, so a document with no flag is not proven right.
+
+## Putting lines in a standard form
+
+`docmatch extract file.pdf --catalog data/catalog.csv` also interprets each line: `PK`, `pkt` and `Pkt` become `pack`, `ofs 59200` becomes `OFS-59200`, and `GEL PEN 0.5 MM GRN PK12` becomes `gel pen 0.5 mm green` with a pack size of 12. The line as printed is kept next to it, with a list of every repair and doubt.
+
+Measured on the lines extracted from the 198 test documents ([full results](results/normalisation/test.json)):
+
+| | Before | After |
+| --- | ---: | ---: |
+| Units that equal the catalog's unit | 43.7% | 98.9% |
+| Printed SKUs recognised | 61.9% | 98.5% |
+| Description words shared with the catalog name (F1) | 0.857 | 0.952 |
+| Numbers right, scans only | 91.0% | 92.0% |
+
+A misread number is repaired only when quantity x price = amount leaves one likely explanation. That fixed 18 values and broke none, but most misreads can't be fixed safely and stay as they were read.
+
+Most abbreviations are worked out from the words in the catalog. A short hand-written list adds the rest; without it the description score is 0.947. The list was written knowing how the synthetic documents abbreviate, so expect less from it on real ones. Common Arabic units and product words are covered by tests, but there are no Arabic documents in the dataset yet, so there is no accuracy figure for them.
+
+## Finding the catalog item
+
+The first matching stage ranks all 2,000 catalog items for a line in about half a millisecond, with no model. It combines BM25, letter trigrams (for typos) and the pack size. A printed code that is a catalog SKU puts its item first.
+
+Measured on the 1,860 test lines whose product is in the catalog, starting from the PDF, so reading and extraction mistakes count ([full results](results/retrieval/test.json)):
+
+| Right item is | First | In the top 5 | In the top 20 |
+| --- | ---: | ---: | ---: |
+| All lines | 87.2% | 98.1% | 99.2% |
+| No usable SKU, brand printed (403 lines) | 97.0% | 99.3% | 99.8% |
+| No usable SKU, brand not printed (288 lines) | 28.1% | 94.1% | 100% |
+
+The last row is a limit of the documents, not the search. When a line says `gel pen blue 0.5 mm` and the catalog has it from several brands, nothing in the description says which one was meant. Those lines have to go to a person.
+
+This stage always returns its best guess, also for products that aren't in the catalog. Deciding when to trust it is the job of the confidence step, which isn't built yet.
 
 ## Development
 
