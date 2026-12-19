@@ -1,0 +1,85 @@
+{
+  "split": "dev",
+  "source": "extracted",
+  "documents": 15,
+  "all": {
+    "lines": 191,
+    "recall@1": 0.9057591623036649,
+    "recall@5": 0.9895287958115183,
+    "recall@20": 1.0,
+    "top_1_same_except_brand": 1.0,
+    "ms_per_line": 0.5836492253184631
+  },
+  "clean": {
+    "lines": 81,
+    "recall@1": 1.0,
+    "recall@5": 1.0,
+    "recall@20": 1.0,
+    "top_1_same_except_brand": 1.0,
+    "ms_per_line": 0.5873189405480652
+  },
+  "noisy": {
+    "lines": 47,
+    "recall@1": 0.8297872340425532,
+    "recall@5": 0.9787234042553191,
+    "recall@20": 1.0,
+    "top_1_same_except_brand": 1.0,
+    "ms_per_line": 0.5484476011801274
+  },
+  "scan": {
+    "lines": 63,
+    "recall@1": 0.8412698412698413,
+    "recall@5": 0.9841269841269841,
+    "recall@20": 1.0,
+    "top_1_same_except_brand": 1.0,
+    "ms_per_line": 0.5884629873824971
+  },
+  "without_usable_sku": {
+    "lines": 58,
+    "recall@1": 0.6896551724137931,
+    "recall@5": 0.9655172413793104,
+    "recall@20": 1.0,
+    "top_1_same_except_brand": 1.0,
+    "ms_per_line": 0.5173849881273406
+  },
+  "without_usable_sku_brand_printed": {
+    "lines": 38,
+    "recall@1": 1.0,
+    "recall@5": 1.0,
+    "recall@20": 1.0,
+    "top_1_same_except_brand": 1.0,
+    "ms_per_line": 0.6671118255900709
+  },
+  "without_usable_sku_brand_not_printed": {
+    "lines": 20,
+    "recall@1": 0.1,
+    "recall@5": 0.9,
+    "recall@20": 1.0,
+    "top_1_same_except_brand": 1.0,
+    "ms_per_line": 0.4834852763451636
+  },
+  "without_usable_sku_bm25_only": {
+    "lines": 58,
+    "recall@1": 0.5172413793103449,
+    "recall@5": 0.9482758620689655,
+    "recall@20": 1.0,
+    "top_1_same_except_brand": 0.7586206896551724,
+    "ms_per_line": 0.596316760116867
+  },
+  "without_usable_sku_fuzzy_only": {
+    "lines": 58,
+    "recall@1": 0.5172413793103449,
+    "recall@5": 0.8620689655172413,
+    "recall@20": 1.0,
+    "top_1_same_except_brand": 0.7758620689655172,
+    "ms_per_line": 0.6837227044562841
+  },
+  "without_usable_sku_bm25_and_fuzzy": {
+    "lines": 58,
+    "recall@1": 0.5172413793103449,
+    "recall@5": 0.8620689655172413,
+    "recall@20": 1.0,
+    "top_1_same_except_brand": 0.7758620689655172,
+    "ms_per_line": 0.6690646947265185
+  }
+}
