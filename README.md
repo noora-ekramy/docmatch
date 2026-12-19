@@ -14,8 +14,8 @@ In development. Not ready for use yet.
 | Synthetic catalog and documents with ground truth | Done |
 | Text extraction with OCR for scans | Done |
 | Structured line-item extraction with a local open model | Done |
-| Normalisation: units, SKUs, abbreviations, Arabic and English | Next |
-| Catalog matching: fuzzy and BM25, then embeddings, then re-ranking | Planned |
+| Normalisation: units, numbers, SKUs, abbreviations | Done; Arabic not measured yet |
+| Catalog matching: fuzzy and BM25, then embeddings, then re-ranking | Next |
 | Confidence scores and a human review queue | Planned |
 | Measured results: extraction F1, top-1 match accuracy, share auto-approved | Planned |
 
@@ -65,6 +65,23 @@ Measured on the 198 test documents ([full results](results/extraction/qwen3.5-9b
 Scans are the weak spot: the lines are found, but the model copies OCR misreads, and here any wrong character in a description counts as a mistake. The other known problem is seller and buyer names, which sometimes come with part of the address attached.
 
 docmatch also checks the numbers against each other, for example quantity x price = amount. On the test documents it flagged 46 of 198, and all 46 really had a mistake. It caught half of the documents with a mistake, so a document with no flag is not proven right.
+
+## Putting lines in a standard form
+
+`docmatch extract file.pdf --catalog data/catalog.csv` also interprets each line: `PK`, `pkt` and `Pkt` become `pack`, `ofs 59200` becomes `OFS-59200`, and `GEL PEN 0.5 MM GRN PK12` becomes `gel pen 0.5 mm green` with a pack size of 12. The line as printed is kept next to it, with a list of every repair and doubt.
+
+Measured on the lines extracted from the 198 test documents ([full results](results/normalisation/test.json)):
+
+| | Before | After |
+| --- | ---: | ---: |
+| Units that equal the catalog's unit | 43.7% | 98.9% |
+| Printed SKUs recognised | 61.9% | 98.5% |
+| Description words shared with the catalog name (F1) | 0.857 | 0.952 |
+| Numbers right, scans only | 91.0% | 92.0% |
+
+A misread number is repaired only when quantity x price = amount leaves one likely explanation. That fixed 18 values and broke none, but most misreads can't be fixed safely and stay as they were read.
+
+Most abbreviations are worked out from the words in the catalog. A short hand-written list adds the rest; without it the description score is 0.947. The list was written knowing how the synthetic documents abbreviate, so expect less from it on real ones. Common Arabic units and product words are covered by tests, but there are no Arabic documents in the dataset yet, so there is no accuracy figure for them.
 
 ## Development
 
