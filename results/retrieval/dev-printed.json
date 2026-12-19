@@ -8,7 +8,7 @@
     "recall@5": 0.9935245143385754,
     "recall@20": 1.0,
     "top_1_same_except_brand": 0.9972247918593895,
-    "ms_per_line": 0.6082072120873218
+    "ms_per_line": 0.8280323835556757
   },
   "clean": {
     "lines": 352,
@@ -16,7 +16,7 @@
     "recall@5": 1.0,
     "recall@20": 1.0,
     "top_1_same_except_brand": 1.0,
-    "ms_per_line": 0.5851627475666729
+    "ms_per_line": 0.7110412281525152
   },
   "noisy": {
     "lines": 360,
@@ -24,7 +24,7 @@
     "recall@5": 0.9888888888888889,
     "recall@20": 1.0,
     "top_1_same_except_brand": 0.9972222222222222,
-    "ms_per_line": 0.6054778615685387
+    "ms_per_line": 0.6895087859852033
   },
   "scan": {
     "lines": 369,
@@ -32,7 +32,7 @@
     "recall@5": 0.991869918699187,
     "recall@20": 1.0,
     "top_1_same_except_brand": 0.994579945799458,
-    "ms_per_line": 0.747358649186689
+    "ms_per_line": 0.6754072837349845
   },
   "without_usable_sku": {
     "lines": 424,
@@ -40,7 +40,7 @@
     "recall@5": 0.9834905660377359,
     "recall@20": 1.0,
     "top_1_same_except_brand": 0.9929245283018868,
-    "ms_per_line": 0.6848862032265455
+    "ms_per_line": 0.6853739433385924
   },
   "without_usable_sku_brand_printed": {
     "lines": 262,
@@ -48,7 +48,7 @@
     "recall@5": 1.0,
     "recall@20": 1.0,
     "top_1_same_except_brand": 0.9885496183206107,
-    "ms_per_line": 0.7587057984441178
+    "ms_per_line": 0.6737875252720396
   },
   "without_usable_sku_brand_not_printed": {
     "lines": 162,
@@ -56,7 +56,7 @@
     "recall@5": 0.9567901234567902,
     "recall@20": 1.0,
     "top_1_same_except_brand": 1.0,
-    "ms_per_line": 0.5900568780086842
+    "ms_per_line": 0.6485232252650607
   },
   "without_usable_sku_bm25_only": {
     "lines": 424,
@@ -64,7 +64,7 @@
     "recall@5": 0.9080188679245284,
     "recall@20": 0.9976415094339622,
     "top_1_same_except_brand": 0.7877358490566038,
-    "ms_per_line": 0.6427219991993932
+    "ms_per_line": 0.7502714425703194
   },
   "without_usable_sku_fuzzy_only": {
     "lines": 424,
@@ -72,7 +72,7 @@
     "recall@5": 0.8679245283018868,
     "recall@20": 1.0,
     "top_1_same_except_brand": 0.8018867924528302,
-    "ms_per_line": 0.6814606060528741
+    "ms_per_line": 0.6810090612215957
   },
   "without_usable_sku_bm25_and_fuzzy": {
     "lines": 424,
@@ -80,6 +80,6 @@
     "recall@5": 0.8726415094339622,
     "recall@20": 1.0,
     "top_1_same_except_brand": 0.8042452830188679,
-    "ms_per_line": 0.678960599097476
+    "ms_per_line": 0.6857973508062368
   }
 }
