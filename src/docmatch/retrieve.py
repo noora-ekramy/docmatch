@@ -36,6 +36,7 @@ class Weights:
     bm25: float = 1.0
     fuzzy: float = 1.0
     pack: float = 0.2
+    embedding: float = 1.0  # used only when embedding similarities are given
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,11 +117,19 @@ class CatalogIndex:
         fuzzy = self._fuzzy @ (query / length) if length else np.zeros(len(self.items))
         return bm25, fuzzy, (self._packs == line.pack_size).astype(np.float32)
 
-    def search(self, line: NormalisedLine, k: int = 20) -> list[Candidate]:
-        """The ``k`` most likely items, best first; ties keep catalog order."""
+    def search(
+        self, line: NormalisedLine, k: int = 20, *, similarity: np.ndarray | None = None
+    ) -> list[Candidate]:
+        """The ``k`` most likely items, best first; ties keep catalog order.
+
+        ``similarity`` is the line's row from :meth:`EmbeddingIndex.similarities`, over the
+        same catalog, if embeddings are in use.
+        """
         bm25, fuzzy, pack = self.signals(line)
         w = self.weights
         scores = w.bm25 * bm25 + w.fuzzy * fuzzy + w.pack * pack
+        if similarity is not None:
+            scores = scores + w.embedding * similarity
         order = np.argsort(-scores, kind="stable")[:k].tolist()
         by_sku = self._row.get(line.sku) if line.sku else None
         if by_sku is not None:
