@@ -60,18 +60,27 @@ def build_parser() -> argparse.ArgumentParser:
     ext.add_argument(
         "--base-url", default="http://127.0.0.1:8080/v1", help="OpenAI-compatible API root"
     )
+    ext.add_argument(
+        "--catalog",
+        type=Path,
+        help="catalog CSV; adds each line in standard form: units, numbers, SKU, description",
+    )
     return parser
 
 
 def _extract(args: argparse.Namespace) -> int:
     import json
+    from dataclasses import asdict
 
     from docmatch.extract import ExtractionError, OpenAICompatible, extract
     from docmatch.ingest import IngestError, ingest
+    from docmatch.models import read_catalog
+    from docmatch.normalise import Normaliser
 
-    if not args.pdf.is_file():
-        print(f"error: {args.pdf} not found")
-        return 2
+    for path in (args.pdf, args.catalog):
+        if path is not None and not path.is_file():
+            print(f"error: {path} not found")
+            return 2
     try:
         text = ingest(args.pdf).text
         result = extract(text, OpenAICompatible(args.model, args.base_url), doc_id=args.pdf.stem)
@@ -94,6 +103,13 @@ def _extract(args: argparse.Namespace) -> int:
         "input_tokens": result.input_tokens,
         "output_tokens": result.output_tokens,
     }
+    if args.catalog is not None:
+        normalised = []
+        for line in Normaliser(read_catalog(args.catalog)).document(result.document):
+            values = asdict(line)
+            values.pop("original")
+            normalised.append(values)
+        output["normalised_lines"] = normalised
     print(json.dumps(output, indent=2, ensure_ascii=False))
     return 0
 
