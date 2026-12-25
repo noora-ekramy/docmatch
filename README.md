@@ -18,7 +18,7 @@ In development. Not ready for use yet.
 | Catalog matching, stage 1: SKU lookup, BM25 and fuzzy search | Done |
 | Catalog matching, stages 2 and 3: embeddings and re-ranking | Measured; not used, see below |
 | Deciding what can be approved without a person | Done |
-| Review screen | Next |
+| Review queue and page | Done |
 | Measured results: extraction F1, top-1 match accuracy, share auto-approved | Planned |
 
 Model steps will run on free, open models on your own machine, with no paid API key needed.
@@ -93,9 +93,9 @@ Measured on the 1,860 test lines whose product is in the catalog, starting from 
 
 | Right item is | First | In the top 5 | In the top 20 |
 | --- | ---: | ---: | ---: |
-| All lines | 87.2% | 98.1% | 99.2% |
+| All lines | 87.3% | 98.1% | 99.2% |
 | No usable SKU, brand printed (403 lines) | 97.0% | 99.3% | 99.8% |
-| No usable SKU, brand not printed (288 lines) | 28.1% | 94.1% | 100% |
+| No usable SKU, brand not printed (288 lines) | 28.5% | 94.1% | 100% |
 
 The last row is a limit of the documents, not the search. When a line says `gel pen blue 0.5 mm` and the catalog has it from several brands, nothing in the description says which one was meant. Those lines have to go to a person.
 
@@ -114,7 +114,7 @@ Measured on the 198 test documents, starting from the PDF ([full results](result
 | Scans | 694 | 52.4% | 98.1% |
 | All | 2,004 | 69.3% | 99.5% (95% interval 99.0 to 99.8%) |
 
-None of the 1,389 approved lines had the wrong catalog item, and none of the 157 lines that aren't in the catalog was approved. The 7 mistakes are all misread quantities on scans. The rules were written on dev and fixed before the test documents were measured.
+None of the 1,389 approved lines had the wrong catalog item, and none of the 157 lines with no catalog match was approved. The 7 mistakes are all misread quantities on scans. The rules were written on dev and fixed before the test documents were measured.
 
 This is synthetic data with a tidy catalog. Expect a lower share on real documents, and check the precision on a sample before approving anything automatically.
 
@@ -134,6 +134,20 @@ Both were built and measured on dev. Neither earned its place, so they are in th
 It approved 24 products that aren't in the catalog. Each time it picked the right kind of product, but from another brand, in another size or pack size, or for a line that didn't name a brand at all. It noticed only 17% of real ties between brands. The two score limits were picked on the same lines, which flatters them a little. [Full results](results/rerank/dev-qwen3.5-9b.json).
 
 Other models or messier data may change this; `scripts/eval_embed.py` and `scripts/eval_rerank.py` measure it again.
+
+## Reviewing the rest
+
+```bash
+uv run docmatch match invoices/*.pdf --catalog data/catalog.csv    # needs a model server
+uv run docmatch review --catalog data/catalog.csv                  # opens on 127.0.0.1:8765
+uv run docmatch export --out lines.csv
+```
+
+The review page shows one line at a time: what was printed, why it wasn't approved, and the closest catalog items with what differs marked. Number keys pick an item, `N` means it isn't in the catalog, and `U` undoes the last decision. The quantity can be corrected, and the whole catalog can be searched.
+
+The queue is one SQLite file and records whether the rules or a person decided each line. The page has no login, so it only listens on your own computer and refuses requests from other websites.
+
+To try it without a model, run `uv run python scripts/demo_review.py`, then `uv run docmatch review --catalog data/catalog.csv --queue demo-review.db`.
 
 ## Development
 
