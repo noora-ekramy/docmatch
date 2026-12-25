@@ -4,6 +4,21 @@ Extract line items from messy PDFs and scans, match them to a product catalog, a
 
 ![A clean invoice, a supplier-style invoice and a scan, all generated](docs/sample-documents.png)
 
+## Results
+
+On 198 synthetic test documents, starting from the PDF, with a free 9B model running on a laptop:
+
+| | Clean PDFs | Supplier-style PDFs | Scans | All |
+| --- | ---: | ---: | ---: | ---: |
+| Extraction F1, line fields | 100.0% | 99.0% | 86.1% | 94.9% |
+| Right catalog item first | 100.0% | 81.3% | 81.4% | 87.3% |
+| Lines approved without a person | 92.5% | 64.6% | 51.6% | 68.8% |
+| Approved lines that were right | 100.0% | 100.0% | 98.1% | 99.5% |
+
+The other lines go to a person, with the closest items to pick from. When the product is in the catalog, the right item is among the first five for 98.1% of lines. The API cost is $0, because the model runs locally: about 970 tokens in and 940 out per document. A typical document takes 41 seconds on an M1 Pro laptop, nearly all of it the model writing its answer (15 documents, one at a time).
+
+These are generated documents and a tidy catalog, so expect lower numbers on real ones. [Full results](results/pipeline/README.md), scored case by case with [evalwatch](https://github.com/noora-ekramy/evalwatch). CI scores every change on the same saved extractions and fails if a line or document that was right is now wrong.
+
 ## Status
 
 In development. Not ready for use yet.
@@ -19,7 +34,8 @@ In development. Not ready for use yet.
 | Catalog matching, stages 2 and 3: embeddings and re-ranking | Measured; not used, see below |
 | Deciding what can be approved without a person | Done |
 | Review queue and page | Done |
-| Measured results: extraction F1, top-1 match accuracy, share auto-approved | Planned |
+| Measured results: extraction F1, top-1 match accuracy, share auto-approved | Done |
+| What each matching stage adds, in one table | Next |
 
 Model steps will run on free, open models on your own machine, with no paid API key needed.
 
@@ -160,6 +176,7 @@ uv sync
 uv run docmatch synth   # writes the catalog, ground truth and 300 PDFs to data/ in about 10 s
 uv run pytest
 uv run python scripts/eval_ingest.py   # re-measure ingestion (about 2 minutes)
+uv run python scripts/eval_pipeline.py --check   # score the saved extractions, as CI does
 ```
 
 ## License

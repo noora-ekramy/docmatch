@@ -1,0 +1,214 @@
+{
+  "model": "qwen3.5-9b",
+  "split": "test",
+  "groups": {
+    "clean": {
+      "documents": 66,
+      "lines": 637,
+      "extraction_f1": 0.9995892099137341,
+      "right_item_first": {
+        "right": 590,
+        "of": 590,
+        "share": 1.0,
+        "interval_95": [
+          0.9935309348486195,
+          1.0
+        ]
+      },
+      "right_item_in_top_5": {
+        "right": 590,
+        "of": 590,
+        "share": 1.0,
+        "interval_95": [
+          0.9935309348486195,
+          1.0
+        ]
+      },
+      "approved": {
+        "right": 589,
+        "of": 637,
+        "share": 0.9246467817896389,
+        "interval_95": [
+          0.9015061472016958,
+          0.9426962266766541
+        ]
+      },
+      "approved_right": {
+        "right": 589,
+        "of": 589,
+        "share": 1.0,
+        "interval_95": [
+          0.9935200228863831,
+          1.0
+        ]
+      },
+      "documents_fully_approved": {
+        "right": 34,
+        "of": 66,
+        "share": 0.5151515151515151,
+        "interval_95": [
+          0.39710384843935753,
+          0.6315323798257452
+        ]
+      },
+      "input_tokens_per_document": 957.969696969697,
+      "output_tokens_per_document": 914.9545454545455
+    },
+    "noisy": {
+      "documents": 66,
+      "lines": 675,
+      "extraction_f1": 0.9897470950102529,
+      "right_item_first": {
+        "right": 500,
+        "of": 615,
+        "share": 0.8130081300813008,
+        "interval_95": [
+          0.7802833952896796,
+          0.8418467265379416
+        ]
+      },
+      "right_item_in_top_5": {
+        "right": 607,
+        "of": 615,
+        "share": 0.9869918699186991,
+        "interval_95": [
+          0.9745432746852918,
+          0.9933942395348253
+        ]
+      },
+      "approved": {
+        "right": 436,
+        "of": 675,
+        "share": 0.6459259259259259,
+        "interval_95": [
+          0.6091148626568544,
+          0.681085384352168
+        ]
+      },
+      "approved_right": {
+        "right": 436,
+        "of": 436,
+        "share": 1.0,
+        "interval_95": [
+          0.9912659466498849,
+          1.0
+        ]
+      },
+      "documents_fully_approved": {
+        "right": 5,
+        "of": 66,
+        "share": 0.07575757575757576,
+        "interval_95": [
+          0.032791554064608174,
+          0.1653940545125149
+        ]
+      },
+      "input_tokens_per_document": 960.7121212121212,
+      "output_tokens_per_document": 938.3787878787879
+    },
+    "scan": {
+      "documents": 66,
+      "lines": 706,
+      "extraction_f1": 0.86098893775823,
+      "right_item_first": {
+        "right": 533,
+        "of": 655,
+        "share": 0.8137404580152672,
+        "interval_95": [
+          0.7821267108793529,
+          0.8416954642838426
+        ]
+      },
+      "right_item_in_top_5": {
+        "right": 628,
+        "of": 655,
+        "share": 0.9587786259541985,
+        "interval_95": [
+          0.9406891705491759,
+          0.9715179517697548
+        ]
+      },
+      "approved": {
+        "right": 364,
+        "of": 706,
+        "share": 0.5155807365439093,
+        "interval_95": [
+          0.478731333419409,
+          0.5522614965302587
+        ]
+      },
+      "approved_right": {
+        "right": 357,
+        "of": 364,
+        "share": 0.9807692307692307,
+        "interval_95": [
+          0.9608423235490162,
+          0.9906541901677576
+        ]
+      },
+      "documents_fully_approved": {
+        "right": 1,
+        "of": 66,
+        "share": 0.015151515151515152,
+        "interval_95": [
+          0.00267957153445675,
+          0.08096112398225536
+        ]
+      },
+      "input_tokens_per_document": 993.3636363636364,
+      "output_tokens_per_document": 962.2424242424242
+    },
+    "all": {
+      "documents": 198,
+      "lines": 2018,
+      "extraction_f1": 0.9493241716016455,
+      "right_item_first": {
+        "right": 1623,
+        "of": 1860,
+        "share": 0.8725806451612903,
+        "interval_95": [
+          0.8566551224289403,
+          0.886970301534126
+        ]
+      },
+      "right_item_in_top_5": {
+        "right": 1825,
+        "of": 1860,
+        "share": 0.9811827956989247,
+        "interval_95": [
+          0.9739429563371808,
+          0.986439084711801
+        ]
+      },
+      "approved": {
+        "right": 1389,
+        "of": 2018,
+        "share": 0.6883052527254707,
+        "interval_95": [
+          0.6677542249518095,
+          0.7081407017328526
+        ]
+      },
+      "approved_right": {
+        "right": 1382,
+        "of": 1389,
+        "share": 0.9949604031677466,
+        "interval_95": [
+          0.9896337727459736,
+          0.9975567304670263
+        ]
+      },
+      "documents_fully_approved": {
+        "right": 40,
+        "of": 198,
+        "share": 0.20202020202020202,
+        "interval_95": [
+          0.15201037414318289,
+          0.26337277779378154
+        ]
+      },
+      "input_tokens_per_document": 970.6818181818181,
+      "output_tokens_per_document": 938.5252525252525
+    }
+  }
+}

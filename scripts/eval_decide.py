@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -21,20 +20,10 @@ from docmatch.decide import Matcher
 from docmatch.extract import PROMPT_VERSION
 from docmatch.extract_eval import align, same
 from docmatch.models import Document, read_catalog, read_documents
+from docmatch.stats import wilson
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "decisions"
-
-
-def wilson(right: int, n: int, z: float = 1.96) -> tuple[float, float] | None:
-    """95% interval for a share; unlike right/n it doesn't claim certainty at 100%."""
-    if not n:
-        return None
-    p = right / n
-    middle = p + z * z / (2 * n)
-    spread = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
-    scale = 1 + z * z / n
-    return max(0.0, (middle - spread) / scale), min(1.0, (middle + spread) / scale)
 
 
 def table(c: Counter[str]) -> dict[str, Any]:
