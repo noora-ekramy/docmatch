@@ -22,3 +22,5 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest
+      - name: Score the saved extractions and fail if one that was right is now wrong
+        run: uv run python scripts/eval_pipeline.py --check
