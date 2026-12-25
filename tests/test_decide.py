@@ -82,3 +82,9 @@ def test_a_repaired_number_can_be_approved(matcher: Matcher) -> None:
     decision = matcher.line(line("Brevik Wireless Mouse Grey", q=2.09, unit_price=5.0, amount=10.0))
     assert decision.approved and decision.line.quantity == 2
     assert decision.line.repairs == ["quantity 2.09 -> 2"]
+
+
+def test_a_line_already_in_standard_form_gets_the_same_decision(matcher: Matcher) -> None:
+    read = line("ORVANE GEL PEN 0.5 MM BLU")
+    decision = matcher.decide(matcher.normaliser.line(read))
+    assert (decision.approved, decision.item) == (True, matcher.line(read).item)

@@ -35,7 +35,8 @@ In development. Not ready for use yet.
 | Deciding what can be approved without a person | Done |
 | Review queue and page | Done |
 | Measured results: extraction F1, top-1 match accuracy, share auto-approved | Done |
-| What each matching stage adds, in one table | Next |
+| What each part of the matching adds | Done |
+| Docs, demo and first release | Next |
 
 Model steps will run on free, open models on your own machine, with no paid API key needed.
 
@@ -133,6 +134,23 @@ Measured on the 198 test documents, starting from the PDF ([full results](result
 None of the 1,389 approved lines had the wrong catalog item, and none of the 157 lines with no catalog match was approved. The 7 mistakes are all misread quantities on scans. The rules were written on dev and fixed before the test documents were measured.
 
 This is synthetic data with a tidy catalog. Expect a lower share on real documents, and check the precision on a sample before approving anything automatically.
+
+## What each part of the matching adds
+
+Adding one part at a time, on the same 198 test documents:
+
+| | Right item first | Lines approved | Approved lines that were right |
+| --- | ---: | ---: | ---: |
+| BM25 on the text as read | 56.6% | 32.4% | 99.8% |
+| + fuzzy similarity | 62.4% | 32.4% | 99.8% |
+| + abbreviations and typos resolved | 64.1% | 48.3% | 99.7% |
+| + pack size | 77.7% | 57.6% | 99.7% |
+| + printed SKU, exactly as in the catalog | 80.0% | 60.5% | 99.6% |
+| + printed SKU, repaired | 87.3% | 68.8% | 99.5% |
+
+Pack size and repaired SKUs do the most to find the right item. Resolving abbreviations hardly changes which item comes first, but without it only 55.7% of lines could be approved. Fuzzy similarity adds little once the other parts are there: 86.7% without it, 87.3% with it.
+
+The approval checks matter most. Approving every best guess would be right for 79.5% of lines, with 381 wrong items. With the checks there are none, and 7 wrong quantities. [Full results](results/ablations/test.md), including what happens when one part is taken out.
 
 ## Do embeddings and a language model help?
 

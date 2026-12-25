@@ -97,6 +97,10 @@ class CatalogIndex:
                 counts[row, columns[word]] = count
         return counts, columns
 
+    @property
+    def skus(self) -> frozenset[str]:
+        return frozenset(self._row)
+
     def signals(self, line: NormalisedLine) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """The BM25, fuzzy and pack-size scores of every item, each between 0 and about 1."""
         words = index_words(line.description)
