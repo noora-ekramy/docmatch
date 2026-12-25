@@ -78,11 +78,14 @@ class Matcher:
         )
 
     def line(self, line: LineItem, *, candidates: int = 8) -> Decision:
-        norm = self.normaliser.line(line)
+        return self.decide(self.normaliser.line(line), candidates=candidates)
+
+    def decide(self, norm: NormalisedLine, *, candidates: int = 8) -> Decision:
+        """Like :meth:`line`, for a line that is already in standard form."""
         found = self.index.search(norm, candidates)
         basis, reasons = self._match(norm, found)
         matched = not reasons
-        reasons += self._number_problems(norm)
+        reasons += number_problems(norm)
         return Decision(
             line=norm,
             approved=not reasons,
@@ -148,13 +151,14 @@ class Matcher:
             c for c, f in fits if f.pack_agrees and not f.contradicting and len(f.missing) <= fewest
         ]
 
-    @staticmethod
-    def _number_problems(line: NormalisedLine) -> list[str]:
-        problems = [f"Check the {doubt}." for doubt in line.doubts]
-        q, price, amount = line.quantity, line.unit_price, line.amount
-        if price is not None and amount is not None and not amount_agrees(q, price, amount):
-            problems.append(f"{q:g} x {price:.2f} is not {amount:.2f}.")
-        return problems
+
+def number_problems(line: NormalisedLine) -> list[str]:
+    """Why the line's own numbers can't be trusted; empty if they are consistent."""
+    problems = [f"Check the {doubt}." for doubt in line.doubts]
+    q, price, amount = line.quantity, line.unit_price, line.amount
+    if price is not None and amount is not None and not amount_agrees(q, price, amount):
+        problems.append(f"{q:g} x {price:.2f} is not {amount:.2f}.")
+    return problems
 
 
 def _quoted(words: Sequence[str]) -> str:
