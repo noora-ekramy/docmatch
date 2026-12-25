@@ -156,6 +156,7 @@ def _match(args: argparse.Namespace) -> int:
     failed = 0
     for pdf in args.pdfs:
         try:
+            queue.check_new(pdf.stem)  # before the model, which takes much longer
             result = extract(ingest(pdf).text, model, doc_id=pdf.stem)
             if result.document is None:
                 raise ExtractionError(f"no usable answer from the model: {result.error}")

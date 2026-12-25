@@ -80,6 +80,25 @@ def test_a_document_is_not_added_twice(queue: ReviewQueue, matcher: Matcher) -> 
     assert queue.counts()["lines"] == 3
 
 
+def test_match_refuses_a_repeated_name_before_reading_it(
+    queue: ReviewQueue,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def never(*args: Any, **kwargs: Any) -> None:
+        raise AssertionError("the document was read")
+
+    monkeypatch.setattr("docmatch.ingest.ingest", never)
+    monkeypatch.setattr("docmatch.models.read_catalog", lambda path: CATALOG)
+    pdf, catalog = tmp_path / "doc-1.pdf", tmp_path / "catalog.csv"
+    pdf.touch()
+    catalog.touch()
+    assert main(["match", str(pdf), "--catalog", str(catalog), "--queue", queue.path]) == 1
+    assert "rename the file" in capsys.readouterr().out
+    assert queue.counts()["lines"] == 3
+
+
 def test_export_has_every_line_and_no_formulas(queue: ReviewQueue) -> None:
     queue.decide(queue.pending()[0]["id"], "OFS-10002", 5)
     out = io.StringIO()

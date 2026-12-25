@@ -90,8 +90,18 @@ class ReviewQueue:
         finally:
             db.close()
 
+    def check_new(self, doc_id: str) -> None:
+        """Refuse a document that is already there; cheap enough to call before reading it."""
+        with self._open() as db:
+            if db.execute("SELECT 1 FROM lines WHERE doc_id = ?", (doc_id,)).fetchone():
+                raise QueueError(
+                    f"{doc_id} is already in the queue; if this is another document, "
+                    "rename the file"
+                )
+
     def add(self, doc_id: str, decisions: Sequence[Decision], matcher: Matcher) -> None:
         """Add a document. One that is already there is refused, to keep its reviews."""
+        self.check_new(doc_id)
         now = _now()
         rows = [
             (
@@ -107,8 +117,6 @@ class ReviewQueue:
             for n, d in enumerate(decisions, start=1)
         ]
         with self._open() as db:
-            if db.execute("SELECT 1 FROM lines WHERE doc_id = ?", (doc_id,)).fetchone():
-                raise QueueError(f"{doc_id} is already in the queue")
             db.executemany(
                 "INSERT INTO lines (doc_id, line_no, detail, status, sku, quantity, "
                 "decided_by, decided_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
