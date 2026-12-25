@@ -30,9 +30,13 @@ docmatch = "docmatch.cli:main"
 
 [dependency-groups]
 dev = [
+    "evalwatch-ci",
     "pytest>=8",
     "ruff>=0.6",
 ]
+
+[tool.uv.sources]
+evalwatch-ci = { git = "https://github.com/noora-ekramy/evalwatch", tag = "v0.1.0" }
 
 [build-system]
 requires = ["hatchling"]
