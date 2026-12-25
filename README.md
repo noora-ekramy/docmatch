@@ -15,7 +15,7 @@ On 198 synthetic test documents, starting from the PDF, with a free 9B model run
 | Lines approved without a person | 92.5% | 64.6% | 51.6% | 68.8% |
 | Approved lines that were right | 100.0% | 100.0% | 98.1% | 99.5% |
 
-The other lines go to a person, with the closest items to pick from. When the product is in the catalog, the right item is among the first five for 98.1% of lines. The API cost is $0, because the model runs locally: about 970 tokens in and 940 out per document.
+The other lines go to a person, with the closest items to pick from. When the product is in the catalog, the right item is among the first five for 98.1% of lines. The API cost is $0, because the model runs locally: about 970 tokens in and 940 out per document. A typical document takes 41 seconds on an M1 Pro laptop, nearly all of it the model writing its answer (15 documents, one at a time).
 
 These are generated documents and a tidy catalog, so expect lower numbers on real ones. [Full results](results/pipeline/README.md), scored case by case with [evalwatch](https://github.com/noora-ekramy/evalwatch). CI scores every change on the same saved extractions and fails if a line or document that was right is now wrong.
 
